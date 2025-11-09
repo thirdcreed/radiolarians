@@ -1,0 +1,16 @@
+{
+  "name": "radiolarians",
+  "version": "1.0.0",
+  "description": "An RTS game featuring radiolarians",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "vite",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "phaser": "^3.70.0"
+  },
+  "devDependencies": {
+    "vite": "^5.0.0"
+  }
+} 

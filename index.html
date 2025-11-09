@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Radiolarians</title>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Libre Baskerville', serif;
+            background-color: #F5F0E1;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        #status-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 40px;
+            background-color: rgba(245, 240, 225, 0.95);
+            color: #2C1810;
+            display: flex;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 1000;
+            gap: 20px;
+            border-bottom: 1px solid rgba(44, 24, 16, 0.2);
+            font-family: 'Libre Baskerville', serif;
+        }
+
+        #energy-display {
+            font-size: 20px;
+            font-weight: bold;
+            font-style: italic;
+            color: #2C1810;
+        }
+
+        #build-menu {
+            position: fixed;
+            top: 40px;
+            right: 0;
+            width: 250px;
+            height: calc(100vh - 40px);
+            background-color: rgba(245, 240, 225, 0.95);
+            color: #2C1810;
+            padding: 20px;
+            box-sizing: border-box;
+            z-index: 1000;
+            border-left: 1px solid rgba(44, 24, 16, 0.2);
+            font-family: 'Libre Baskerville', serif;
+        }
+
+        .build-button {
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            background-color: rgba(44, 24, 16, 0.1);
+            color: #2C1810;
+            border: 1px solid rgba(44, 24, 16, 0.2);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Libre Baskerville', serif;
+        }
+
+        .build-button:hover {
+            background-color: rgba(44, 24, 16, 0.15);
+            border-color: rgba(44, 24, 16, 0.3);
+        }
+
+        .build-button:disabled {
+            background-color: rgba(44, 24, 16, 0.05);
+            color: rgba(44, 24, 16, 0.4);
+            cursor: not-allowed;
+        }
+
+        .build-button img {
+            width: 32px;
+            height: 32px;
+            margin-right: 12px;
+            object-fit: contain;
+            filter: sepia(0.3);
+        }
+
+        .build-button .button-content {
+            flex: 1;
+            text-align: left;
+        }
+
+        .build-button .count {
+            font-size: 11px;
+            color: rgba(44, 24, 16, 0.6);
+            margin-top: 2px;
+            font-style: italic;
+        }
+
+        .zoom-controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid rgba(44, 24, 16, 0.2);
+            padding-top: 20px;
+        }
+
+        .zoom-button {
+            padding: 8px 12px;
+            background-color: rgba(44, 24, 16, 0.1);
+            color: #2C1810;
+            border: 1px solid rgba(44, 24, 16, 0.2);
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: 'Libre Baskerville', serif;
+            transition: all 0.2s;
+        }
+
+        .zoom-button:hover {
+            background-color: rgba(44, 24, 16, 0.15);
+            border-color: rgba(44, 24, 16, 0.3);
+        }
+
+        .status-button {
+            padding: 8px 12px;
+            background-color: rgba(44, 24, 16, 0.1);
+            color: #2C1810;
+            border: 1px solid rgba(44, 24, 16, 0.2);
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Libre Baskerville', serif;
+        }
+
+        .status-button:hover {
+            background-color: rgba(44, 24, 16, 0.15);
+            border-color: rgba(44, 24, 16, 0.3);
+        }
+
+        /* Add diagrammatic label styles */
+        .diagram-label {
+            position: absolute;
+            font-family: 'Libre Baskerville', serif;
+            font-size: 12px;
+            color: #2C1810;
+            background-color: rgba(245, 240, 225, 0.9);
+            padding: 2px 6px;
+            border: 1px solid rgba(44, 24, 16, 0.2);
+            border-radius: 2px;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        .diagram-line {
+            position: absolute;
+            background-color: rgba(44, 24, 16, 0.3);
+            height: 1px;
+            transform-origin: left center;
+            pointer-events: none;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div id="status-bar">
+            <div id="energy-display">Energy: 10000</div>
+            <button id="center-button" class="status-button">Center on Nuclegg</button>
+        </div>
+        <div id="build-menu">
+            <button id="honker-button" class="build-button">
+                <img src="images/Honker1.png" alt="Honker">
+                <div class="button-content">
+                    <div>Spawn Honker</div>
+                    <div style="font-size: 12px; color: #aaa;">75 energy</div>
+                    <div id="honker-count" class="count">0/10</div>
+                </div>
+            </button>
+            <button id="beholder-button" class="build-button">
+                <img src="images/Beholder.png" alt="Beholder">
+                <div class="button-content">
+                    <div>Spawn Beholder</div>
+                    <div style="font-size: 12px; color: #aaa;">500 energy</div>
+                </div>
+            </button>
+            <button id="consumer-button" class="build-button">
+                <img src="images/consumer.png" alt="Consumer">
+                <div class="button-content">
+                    <div>Spawn Consumer</div>
+                    <div style="font-size: 12px; color: #aaa;">150 energy</div>
+                </div>
+            </button>
+            <button id="spiko-button" class="build-button">
+                <img src="images/Spiko.png" alt="Spiko">
+                <div class="button-content">
+                    <div>Spawn Spiko</div>
+                    <div style="font-size: 12px; color: #aaa;">200 energy</div>
+                </div>
+            </button>
+            <button id="feeler-button" class="build-button">
+                <img src="images/feeler.png" alt="Feeler">
+                <div class="button-content">
+                    <div>Spawn Feeler</div>
+                    <div style="font-size: 12px; color: #aaa;">100 energy</div>
+                </div>
+            </button>
+            <div class="zoom-controls">
+                <button id="zoom-out" class="zoom-button">-</button>
+                <button id="zoom-in" class="zoom-button">+</button>
+                <button id="zoom-reset" class="zoom-button">Reset</button>
+            </div>
+        </div>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+</body>
+</html> 
